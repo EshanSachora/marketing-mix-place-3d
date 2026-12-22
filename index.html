@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Second P — Place | Interactive 3D Learning Environment</title>
+<style>
+:root{--ink:#172638;--muted:#66788b;--paper:#f4f2ec;--panel:#fffdf8;--line:#d9dedf;--teal:#1e7778;--orange:#d8894b;--blue:#4d7297}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--paper);color:var(--ink);overflow:hidden}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr}
+header{height:76px;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;background:#fbfaf6;border-bottom:1px solid var(--line);z-index:4}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:800}.heading{font-size:20px;font-weight:760;letter-spacing:-.04em;margin-top:2px}.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:8px;align-items:center}.pill,.action{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 12px;font-size:11px;color:var(--ink);cursor:pointer}.pill.active{background:var(--ink);color:white;border-color:var(--ink)}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px}
+#viewport{position:relative;min-height:0;border-radius:18px;overflow:hidden;background:linear-gradient(150deg,#e8efec 0%,#dce7e3 48%,#e8e2d7 100%);border:1px solid #d4dcda}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene-top{position:absolute;top:16px;left:18px;z-index:2;pointer-events:none}.scene-top strong{font-size:13px;display:block}.scene-top span{font-size:10px;color:#61747b}
+.hint{position:absolute;bottom:16px;left:18px;font-size:10px;color:#40535a;background:#ffffffc9;padding:8px 11px;border-radius:999px;backdrop-filter:blur(8px);z-index:2}
+.controls{position:absolute;right:16px;top:15px;display:flex;gap:6px;z-index:3}.controls button{background:#ffffffd9;border:1px solid #cbd5d2;border-radius:9px;padding:8px 10px;font-size:10px;cursor:pointer;color:#233b43}
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel-head{padding:18px 18px 13px;border-bottom:1px solid var(--line)}.panel-head .eyebrow{font-size:9px}.panel-head h2{font-size:19px;letter-spacing:-.04em;margin:7px 0 4px}.panel-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+.tabs{display:flex;gap:5px;padding:10px 12px;border-bottom:1px solid var(--line);overflow:auto}.tab{white-space:nowrap;border:0;border-radius:7px;background:#f0f1ed;padding:7px 9px;font-size:10px;cursor:pointer;color:#536270}.tab.active{background:#dcebea;color:#155d5e;font-weight:750}
+.content{padding:15px 17px;overflow:auto;min-height:0}.content h3{font-size:13px;margin:0 0 8px}.content p{font-size:11px;line-height:1.6;color:#526273;margin:0 0 11px}.content ul{padding-left:17px;margin:7px 0 12px}.content li{font-size:11px;line-height:1.55;color:#526273;margin:4px 0}
+.info-card{padding:11px 12px;background:#f2f5f2;border:1px solid #e0e7e2;border-radius:10px;margin:9px 0}.info-card b{display:block;font-size:11px;margin-bottom:4px}.info-card span{font-size:10px;line-height:1.5;color:#5d6c76}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.legend span{font-size:9px;border:1px solid #dce2df;padding:5px 7px;border-radius:999px;color:#53616c}
+#selection{padding:13px 17px;border-top:1px solid var(--line);background:#faf9f4}.selection-label{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--teal);font-weight:800}.selection-title{font-size:13px;font-weight:750;margin:4px 0}.selection-text{font-size:10px;line-height:1.5;color:var(--muted)}
+#toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);padding:8px 12px;background:#172638;color:white;border-radius:999px;font-size:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(320px,55vh) minmax(260px,1fr);overflow:auto}#app{height:auto;min-height:100%}body{overflow:auto}#panel{min-height:360px}header{height:auto;min-height:72px}.sub{max-width:240px}}
+@media(max-width:520px){header{padding:11px 13px}.heading{font-size:17px}.header-actions .pill{padding:7px 9px}main{padding:8px;gap:8px}#viewport{min-height:360px}.panel-head{padding:14px}.content{padding:12px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header>
+ <div><div class="eyebrow">Marketing Mix · Interactive Model 02</div><div class="heading">PLACE <span style="color:#9aaba7;font-weight:400">/</span> The Distribution Ecosystem</div><div class="sub">Marketing channels, channel management & retail delivery</div></div>
+ <div class="header-actions"><button class="pill active" id="playBtn">Ⅱ Pause flow</button><button class="pill" id="resetBtn">↺ Reset view</button></div>
+</header>
+<main>
+ <section id="viewport">
+  <canvas id="scene"></canvas>
+  <div class="scene-top"><strong>From producer to final consumer</strong><span>Explore the channel as a connected system</span></div>
+  <div class="controls"><button id="viewAll">Overview</button><button id="viewTop">Top view</button><button id="viewSide">Side view</button></div>
+  <div class="hint">Drag to orbit · Scroll to zoom · Click a structure to inspect</div>
+  <div id="toast"></div>
+ </section>
+ <aside id="panel">
+  <div class="panel-head"><div class="eyebrow">Learning console · 01 / 06</div><h2 id="panelTitle">How Place works</h2><p id="panelIntro">Place is the network of organizations, activities and processes that makes an offering available to the final consumer.</p></div>
+  <nav class="tabs">
+   <button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="levels">Channel levels</button><button class="tab" data-tab="flows">Five flows</button><button class="tab" data-tab="partners">Partners</button><button class="tab" data-tab="strategy">Strategy</button><button class="tab" data-tab="retail">Retail model</button>
+  </nav>
+  <div class="content" id="content">
+   <h3>A channel is more than a route</h3><p>A marketing channel is a set of interdependent organizations involved in making a product or service available for use or consumption.</p>
+   <div class="info-card"><b>Core idea</b><span>Channel design determines how, where and through whom customers obtain an offering. The channel also shapes availability, convenience, service and the customer experience.</span></div>
+   <p><b>Explore the 3D environment:</b> select the manufacturer, warehouse, retailer, digital platform or consumer. The moving parcels illustrate the physical goods flow.</p>
+   <div class="legend"><span>Producer</span><span>Intermediary</span><span>Digital access</span><span>Consumer</span></div>
+  </div>
+  <div id="selection"><div class="selection-label">Selected element</div><div class="selection-title" id="selTitle">Distribution network</div><div class="selection-text" id="selText">Click any highlighted structure in the model to reveal its role in the channel.</div></div>
+ </aside>
+</main>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const canvas=document.querySelector('#scene'), viewport=document.querySelector('#viewport');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#dfe9e5');scene.fog=new THREE.Fog('#dfe9e5',22,42);
+const camera=new THREE.PerspectiveCamera(37,1,.1,100);camera.position.set(13,11,16);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);controls.maxPolarAngle=Math.PI*.49;controls.minDistance=7;controls.maxDistance=29;
+scene.add(new THREE.HemisphereLight(0xffffff,0x82928c,2.1));
+const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-8,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={ground:mat('#e9ece5'),base:mat('#d4ddd6'),navy:mat('#263d50'),blue:mat('#6f91aa'),teal:mat('#398586'),mint:mat('#b6d5c8'),orange:mat('#d98b50'),cream:mat('#f5ead5'),white:mat('#fffaf0'),dark:mat('#40515b'),road:mat('#b9c6c0'),glass:new THREE.MeshStandardMaterial({color:'#8eb9bb',roughness:.25,metalness:.1,transparent:true,opacity:.72})};
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),M.ground);floor.rotation.x=-Math.PI/2;floor.position.y=-.42;floor.receiveShadow=true;scene.add(floor);
+const platform=new THREE.Mesh(new THREE.BoxGeometry(19,.5,10),M.base);platform.position.set(0,-.18,0);platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
+const grid=new THREE.GridHelper(19,19,'#bdcbc5','#d3ddd7');grid.position.y=.09;scene.add(grid);
+const objects=[],clickables=[];
+function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(rt,rb,h,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function label(text,x,y,z,color='#203747',size=.24){const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=128;ctx.clearRect(0,0,512,128);ctx.fillStyle=color;ctx.font='700 42px Arial';ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.position.set(x,y,z);s.scale.set(size*4,size,1);scene.add(s);return s}
+function zone(name,x,z,w,d){const pad=box(w,.08,d,mat('#e5e9e2'),x,.13,z);pad.material.transparent=true;pad.material.opacity=.75;label(name,x,2.6,z,'#39515a',.22)}
+function register(obj,title,desc){obj.userData={title,desc};clickables.push(obj);return obj}
+function building(x,z,w,d,h,color,title,desc){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(w,.18,d,M.white,0,.28,0,g);
+ box(w-.18,h,d-.18,mat(color),0,.28+h/2,0,g);
+ // roof cap and front glazing
+ box(w+.06,.13,d+.06,M.navy,0,.28+h,0,g);
+ box(w*.58,h*.56,.035,M.glass,0,.28+h*.48,d/2+.095,g);
+ for(let i=-1;i<=1;i++)box(.07,h*.56,.05,M.white,i*w*.19,.28+h*.48,d/2+.12,g);
+ const sign=box(w*.7,.34,.08,M.navy,0,.28+h*.8,d/2+.14,g);
+ label(title,x,1.95,z+d*.55,'#233b4a',.18);
+ register(g,title,desc);return g;
+}
+zone('PRODUCTION',-6.8,0,3.7,5.6);zone('DISTRIBUTION',-1.7,0,4.6,5.6);zone('RETAIL ACCESS',4.1,0,4.5,5.6);zone('CUSTOMER',8,0,2.4,5.6);
+const factory=building(-6.8,0,2.5,2.5,1.65,'#71899a','MANUFACTURER','The manufacturer transforms inputs into finished products and makes channel design decisions: how, where and through whom the offering reaches customers.');
+// factory chimneys
+cyl(.18,.23,1.3,M.navy,-7.55,2.3,-.7);cyl(.15,.2,1.0,M.blue,-6.95,2.15,-.7);
+const wh=building(-1.7,0,3.2,3.3,1.35,'#c28b5b','WAREHOUSE','Warehouses and logistics providers support storage, inventory management, order preparation and movement. They are usually facilitators rather than owners of the goods.');
+// warehouse loading bays
+for(let i=-1;i<=1;i++){box(.65,.65,.08,M.navy,-1.7+i*.9,.63,1.72);box(.5,.08,.12,M.orange,-1.7+i*.9,.31,1.8)}
+const store=building(4.1,-.7,2.5,2.5,1.5,'#4c8987','RETAILER','Retailers are merchants: they typically take ownership of products and resell them to final consumers. They provide assortment, break bulk and convenient access.');
+// retail shelves
+for(let i=0;i<3;i++){box(.13,.9,.35,M.cream,3.35+i*.55,.8,.1);for(let j=0;j<3;j++)box(.16,.16,.25,[M.orange,M.teal,M.blue][(i+j)%3],3.35+i*.55,.48+j*.25,.1)}
+const consumer=new THREE.Group();consumer.position.set(8,0,0);scene.add(consumer);
+cyl(.23,.25,.7,M.navy,0,.65,0,consumer);cyl(.18,.18,.24,M.cream,0,1.12,0,consumer);cyl(.07,.08,.5,M.blue,-.17,.32,0,consumer);cyl(.07,.08,.5,M.blue,.17,.32,0,consumer);
+label('FINAL CONSUMER',8,2.05,.65,'#233b4a',.17);register(consumer,'Final consumer','The final consumer is the person who uses or consumes the offering. Channel design should be built around customer needs: convenience, delivery speed, accessibility, assortment, order size and service.');
+// digital commerce branch
+const digital=building(4.15,2.7,2.5,1.35,.95,'#54799b','DIGITAL / D2C','Websites, apps, marketplaces and quick-commerce platforms create digital points of access. Removing a traditional intermediary does not remove channel functions such as payment, warehousing, fulfilment or customer service.');
+box(1.55,.1,.85,M.navy,4.15,1.43,3.5);box(1.3,.07,.65,M.glass,4.15,1.52,3.5);
+label('WEBSITE · APP · MARKETPLACE',4.15,2.5,3.4,'#28445b',.13);
+// connectors as tubes
+function line(points,color=0x4a8581,r=.045){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,40,r,8,false),new THREE.MeshStandardMaterial({color,roughness:.45}));scene.add(mesh);return mesh}
+line([[-5.45,.55,0],[-3.9,.55,0],[-3.1,.55,0]],0x4b7f7a);
+line([[0,.55,0],[1.3,.55,0],[2.8,.55,-.7]],0x4b7f7a);
+line([[5.4,.55,-.7],[6.6,.55,-.2],[7.6,.55,0]],0x4b7f7a);
+line([[-5.5,.55,0],[-3.9,.55,2.7],[2.8,.55,2.7]],0xd18a50);
+line([[5.4,.55,2.7],[6.7,.55,1.4],[7.7,.55,.2]],0xd18a50);
+// dotted road
+const road=box(15,.035,1.0,M.road,0,.12,-3.8);for(let i=-7;i<=7;i++)box(.45,.04,.06,M.white,i,.15,-3.8);
+// trucks
+function truck(x,z,color){const g=new THREE.Group();scene.add(g);box(.9,.42,.52,M.white,0,.42,0,g);box(.5,.33,.48,mat(color),-.57,.37,0,g);for(const wx of [-.55,.35])for(const wz of [-.25,.25])cyl(.13,.13,.12,M.navy,wx,.18,wz,g).rotation.z=Math.PI/2;g.position.set(x,0,z);return g}
+const van=truck(-3.7,-3.8,'#d98b50'),van2=truck(2.6,-3.8,'#398586');
+register(van,'Transport facilitator','Transport companies move goods between channel members without normally taking ownership of the product. Transporters are facilitators.');
+// partner miniatures
+const agent=box(.75,.55,.75,M.orange,-3.8,.42,4.0);label('AGENT',-3.8,1.3,4.0,'#9a572c',.16);register(agent,'Agent','Agents facilitate exchange between buyers and sellers without normally taking ownership. Their compensation may be commission-based.');
+const merchant=box(.75,.55,.75,M.teal,-1.8,.42,4.0);label('MERCHANT',-1.8,1.3,4.0,'#246b6c',.16);register(merchant,'Merchant','Merchants take ownership of products and resell them. Wholesalers, distributors and retailers are common examples.');
+const facilitator=box(.75,.55,.75,M.blue,.2,.42,4.0);label('FACILITATOR',.2,1.3,4.0,'#385d7c',.16);register(facilitator,'Facilitator','Facilitators support movement and exchange without normally taking ownership or directly selling the product. Examples include transport firms, warehouses, payment providers and insurers.');
+// parcels animated along paths
+const parcels=[];for(let i=0;i<7;i++){const p=box(.34,.34,.34,i%2?M.orange:M.cream,-5.4,.8,-.5+i*.17);p.userData.offset=i*.14;parcels.push(p)}
+const pathA=new THREE.CatmullRomCurve3([new THREE.Vector3(-5.4,.8,0),new THREE.Vector3(-3.4,.8,0),new THREE.Vector3(-1.7,.8,0),new THREE.Vector3(1.1,.8,0),new THREE.Vector3(4.1,.8,-.7),new THREE.Vector3(7.7,.8,0)]);
+const pathB=new THREE.CatmullRomCurve3([new THREE.Vector3(-5.4,.9,0),new THREE.Vector3(-3.4,1.2,2.7),new THREE.Vector3(0,1.2,2.7),new THREE.Vector3(4.1,1.2,2.7),new THREE.Vector3(7.7,.9,0)]);
+// flow indicators
+label('PHYSICAL GOODS →',-1.2,3.2,-2.0,'#34736f',.16);label('DIGITAL ORDER / D2C →',1.3,3.2,3.7,'#a76737',.14);
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,playing=true,clock=new THREE.Clock();
+function choose(obj){selected=obj;document.querySelector('#selTitle').textContent=obj.userData.title;document.querySelector('#selText').textContent=obj.userData.desc;document.querySelector('#toast').textContent='Selected: '+obj.userData.title;document.querySelector('#toast').style.opacity=1;setTimeout(()=>document.querySelector('#toast').style.opacity=0,1400)}
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickables,true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.title)o=o.parent;if(o)choose(o)}});
+function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewport);resize();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(playing){parcels.forEach((p,i)=>{const v=(t*.075+p.userData.offset)%1;p.position.copy(pathA.getPoint(v));p.rotation.y=t*1.5+i});van.position.x=-5+((t*.6)%10);van2.position.x=-5+((t*.6+4)%10)}controls.update();renderer.render(scene,camera)}animate();
+function setView(pos,target=new THREE.Vector3(0,0,0)){camera.position.copy(pos);controls.target.copy(target);controls.update()}
+document.querySelector('#viewAll').onclick=()=>setView(new THREE.Vector3(13,11,16));
+document.querySelector('#viewTop').onclick=()=>setView(new THREE.Vector3(0,22,.01));
+document.querySelector('#viewSide').onclick=()=>setView(new THREE.Vector3(0,5,22));
+document.querySelector('#resetBtn').onclick=()=>{setView(new THREE.Vector3(13,11,16));choose({userData:{title:'Distribution network',desc:'Explore the complete route from producer to consumer, including traditional and digital channels.'}})};
+document.querySelector('#playBtn').onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?'Ⅱ Pause flow':'▶ Play flow'};
+const data={
+overview:['How Place works','Place is the network of organizations, activities and processes that makes an offering available to the final consumer.','<h3>A channel is more than a route</h3><p>A marketing channel is a set of interdependent organizations involved in making a product or service available for use or consumption.</p><div class="info-card"><b>Core idea</b><span>Channel design determines how, where and through whom customers obtain an offering. It shapes availability, convenience, service and customer experience.</span></div><p>Select the manufacturer, warehouse, retailer, digital platform or consumer. Moving parcels represent the physical goods flow.</p>'],
+levels:['Channel levels','Channel level refers to the number of intermediary levels between the producer and the final consumer.','<h3>Directness vs. intermediaries</h3><div class="info-card"><b>Zero-level</b><span>Manufacturer → Consumer. Direct selling through a website, app or own retail outlet.</span></div><div class="info-card"><b>One-level</b><span>Manufacturer → Retailer → Consumer.</span></div><div class="info-card"><b>Two-level</b><span>Manufacturer → Wholesaler → Retailer → Consumer.</span></div><div class="info-card"><b>Three-level</b><span>Three intermediary levels may be involved. More levels generally mean a more indirect and structurally complex channel.</span></div>'],
+flows:['The five channel flows','Multiple flows operate simultaneously and do not necessarily follow the same route or involve the same participants.','<h3>Five flows across the channel</h3><div class="info-card"><b>1 · Physical goods</b><span>Movement of products through suppliers, manufacturers, warehouses, transporters, dealers and customers.</span></div><div class="info-card"><b>2 · Title / ownership</b><span>Transfer of ownership: supplier → manufacturer → dealer → consumer. Physical movement does not always mean ownership changes.</span></div><div class="info-card"><b>3 · Payment</b><span>Generally moves in the opposite direction to the product, through banks and payment systems.</span></div><div class="info-card"><b>4 · Information</b><span>Bidirectional: product and price information downstream; preferences, complaints and demand signals upstream.</span></div><div class="info-card"><b>5 · Promotion</b><span>Persuasive communication through agencies, manufacturers, dealers and customers; it may bypass intermediaries.</span></div>'],
+partners:['Types of channel partners','Channel members are classified by the functions they perform, especially whether they take ownership of the product.','<h3>Three partner roles</h3><div class="info-card"><b>Merchants</b><span>Take ownership and resell. Examples: wholesalers, distributors and retailers.</span></div><div class="info-card"><b>Agents</b><span>Facilitate exchange without normally taking ownership. Compensation may be commission-based.</span></div><div class="info-card"><b>Facilitators</b><span>Support movement and exchange without normally taking ownership or directly selling: transporters, warehouses, payment providers and insurers.</span></div>'],
+strategy:['Channel strategy','Distribution intensity reflects the firm’s positioning and desired balance between market coverage and control.','<h3>Three distribution intensities</h3><div class="info-card"><b>Intensive distribution</b><span>Large number of outlets; appropriate when extensive availability matters, such as FMCG.</span></div><div class="info-card"><b>Selective distribution</b><span>Limited number of carefully selected intermediaries; balances coverage and control.</span></div><div class="info-card"><b>Exclusive distribution</b><span>Very limited intermediaries, often within a territory; greater control over the selling environment and brand experience.</span></div><p><b>Management trade-off:</b> reach, control, information, margins and specialization must be balanced.</p>'],
+retail:['The Pentagon–Triangle Model','Retail value is delivered through five customer-facing dimensions, supported by three operational foundations.','<h3>Customer-facing pentagon</h3><div class="info-card"><b>Product · People · Location · Communication · Economic value</b><span>These dimensions shape the customer’s retail experience and perceived value.</span></div><h3>Supporting triangle</h3><div class="info-card"><b>Suppliers · Logistics · Systems</b><span>These foundations enable assortment, service, accessibility, communication and value to be delivered consistently.</span></div><p>The pentagon is what the customer experiences; the triangle is the infrastructure that makes the experience possible.</p>']
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');const d=data[b.dataset.tab];document.querySelector('#panelTitle').textContent=d[0];document.querySelector('#panelIntro').textContent=d[1];document.querySelector('#content').innerHTML=d[2]});
+</script>
+</body></html>
